@@ -273,31 +273,31 @@ export function GestionUsuariosModal({
       : usuarios;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-white rounded-3xl shadow-2xl border border-gray-200 w-full max-w-3xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+      <div className="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-gray-200 w-full max-w-3xl overflow-hidden flex flex-col max-h-[92dvh]">
         {/* Cabecera del Modal */}
-        <div className="px-6 py-5 bg-gradient-to-r from-gray-900 to-gray-800 text-white flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-[#E31E24]/20 border border-[#E31E24]/40 text-[#ff4d53]">
-              <Users className="w-5 h-5" />
+        <div className="px-4 py-4 sm:px-6 sm:py-5 bg-gradient-to-r from-gray-900 to-gray-800 text-white flex items-start sm:items-center justify-between gap-2">
+          <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="p-2 sm:p-2.5 rounded-2xl bg-[#E31E24]/20 border border-[#E31E24]/40 text-[#ff4d53] shrink-0">
+              <Users className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-bold text-base leading-tight">
-                  Control de Evaluadores, Datos Bancarios y Zonas
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <h3 className="font-bold text-sm sm:text-base leading-tight">
+                  Control de Evaluadores
                 </h3>
-                <span className="text-[10px] bg-red-600/80 text-white font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                <span className="text-[10px] bg-red-600/80 text-white font-bold px-2 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap">
                   Admin: Gaby Rodriguez
                 </span>
               </div>
-              <p className="text-xs text-gray-300 mt-0.5">
-                Autoriza solicitudes, consulta datos bancarios (tarjeta y CLABE) y zonas de cobertura de cada evaluador
+              <p className="text-[11px] sm:text-xs text-gray-300 mt-0.5 leading-snug">
+                Autoriza solicitudes y consulta datos bancarios y zonas de cobertura
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl text-gray-400 hover:text-white hover:bg-gray-700/50 transition"
+            className="p-1.5 rounded-xl text-gray-400 hover:text-white hover:bg-gray-700/50 transition shrink-0"
           >
             <X className="w-5 h-5" />
           </button>

@@ -520,74 +520,133 @@ export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* BARRA SUPERIOR (Se oculta al imprimir/exportar PDF) */}
-      <header className="no-print sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-200 px-4 sm:px-8 py-3">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-4">
-            {viewMode !== "dashboard" && (
-              <button
-                type="button"
+      <header className="no-print sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-200 px-3 sm:px-8 py-2.5 sm:py-3">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+          {/* Fila 1 en móvil: Logo + Versión a la izquierda, Acciones de usuario compactas a la derecha */}
+          <div className="flex items-center justify-between gap-2 w-full sm:w-auto">
+            <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+              {viewMode !== "dashboard" && (
+                <button
+                  type="button"
+                  onClick={() => setViewMode("dashboard")}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-700 hover:bg-gray-100 shrink-0"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Panel</span>
+                </button>
+              )}
+              <div
                 onClick={() => setViewMode("dashboard")}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-700 hover:bg-gray-100"
+                className="cursor-pointer flex items-center gap-1.5 sm:gap-2.5 min-w-0"
               >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Panel</span>
-              </button>
-            )}
-            <div
-              onClick={() => setViewMode("dashboard")}
-              className="cursor-pointer flex items-center gap-2.5"
-            >
-              <LogoGestionRH className="h-10" />
-              <button
-                type="button"
-                onDoubleClick={() => setIsConfigOpen(true)}
-                title="Versión 1.1.3"
-                className="text-[10px] sm:text-[11px] font-bold text-gray-500 bg-gray-100 hover:bg-gray-200 border border-gray-200 px-2 py-0.5 rounded-md tracking-wider transition select-none"
-              >
-                v1.1.3
-              </button>
+                <LogoGestionRH className="h-8 sm:h-10 shrink-0" />
+                <button
+                  type="button"
+                  onDoubleClick={() => setIsConfigOpen(true)}
+                  title="Versión 1.1.3"
+                  className="text-[10px] sm:text-[11px] font-bold text-gray-500 bg-gray-100 hover:bg-gray-200 border border-gray-200 px-1.5 sm:px-2 py-0.5 rounded-md tracking-wider transition select-none shrink-0"
+                >
+                  v1.1.3
+                </button>
+              </div>
             </div>
+
+            {/* Perfil y botones de usuario SOLO en móvil (arriba a la derecha, limpio y en 1 línea) */}
+            {usuarioActual && (
+              <div className="flex sm:hidden items-center gap-1.5 shrink-0">
+                {esAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => setIsGestionUsuariosOpen(true)}
+                    className="relative inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 transition"
+                    title="Administrar usuarios y solicitudes de acceso"
+                  >
+                    <Users className="w-4 h-4 text-gray-700" />
+                    {usuariosPendientesCount > 0 && (
+                      <span className="absolute -top-1 -right-1 bg-[#E31E24] text-white text-[9px] min-w-[16px] h-4 px-1 rounded-full font-extrabold flex items-center justify-center animate-pulse">
+                        {usuariosPendientesCount}
+                      </span>
+                    )}
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setIsEditarPerfilOpen(true)}
+                  className="flex items-center gap-1.5 bg-gray-50 active:bg-gray-100 border border-gray-200 px-2 py-1.5 rounded-xl transition max-w-[138px]"
+                  title="Editar mi perfil, datos bancarios y zonas"
+                >
+                  <div
+                    className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
+                      esAdmin
+                        ? "bg-[#E31E24] text-white"
+                        : "bg-blue-600 text-white"
+                    }`}
+                  >
+                    {esAdmin ? "G" : (usuarioActual.nombre.charAt(0) || "U").toUpperCase()}
+                  </div>
+                  <div className="flex flex-col text-left min-w-0">
+                    <span className="text-[11px] font-bold text-gray-800 leading-tight truncate">
+                      {usuarioActual.nombre.split(" ")[0]}
+                    </span>
+                    <span className="text-[9px] text-blue-600 font-bold leading-none whitespace-nowrap">
+                      Mi Perfil
+                    </span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex items-center justify-center w-9 h-9 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-xl transition shrink-0"
+                  title="Cerrar Sesión"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            )}
           </div>
 
-          {/* Controles contextuales según la vista */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          {/* Controles contextuales según la vista (Fila 2 limpia en móvil, misma fila en desktop) */}
+          <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
             {viewMode === "dashboard" && (
               <button
                 type="button"
                 onClick={handleCrearNuevo}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E31E24] text-white text-xs sm:text-sm font-bold hover:bg-[#B81419] shadow-sm transition"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#E31E24] text-white text-xs sm:text-sm font-bold hover:bg-[#B81419] active:scale-[0.99] shadow-sm transition whitespace-nowrap"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4 shrink-0" />
                 <span>Nuevo Estudio</span>
               </button>
             )}
 
             {viewMode !== "dashboard" && selectedEstudio && (
-              <>
-                <div className="bg-gray-100 p-1 rounded-xl flex items-center">
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <div className="bg-gray-100 p-1 rounded-xl grid grid-cols-2 sm:flex items-center flex-1 sm:flex-initial">
                   <button
                     type="button"
                     onClick={() => setViewMode("wizard")}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                    className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${
                       viewMode === "wizard"
                         ? "bg-white text-gray-900 shadow-sm"
                         : "text-gray-600 hover:text-gray-900"
                     }`}
                   >
-                    <Edit3 className="w-3.5 h-3.5" />
-                    <span>Captura Wizard</span>
+                    <Edit3 className="w-3.5 h-3.5 shrink-0" />
+                    <span>Captura</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setViewMode("pdf")}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                    className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${
                       viewMode === "pdf"
                         ? "bg-[#E31E24] text-white shadow-sm"
                         : "text-gray-600 hover:text-gray-900"
                     }`}
                   >
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>Vista PDF (12 Págs.)</span>
+                    <FileText className="w-3.5 h-3.5 shrink-0" />
+                    <span className="sm:hidden">Vista PDF</span>
+                    <span className="hidden sm:inline">Vista PDF (12 Págs.)</span>
                   </button>
                 </div>
 
@@ -601,26 +660,27 @@ export default function HomePage() {
                       window.print();
                     }
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-black shadow-sm"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-black shadow-sm whitespace-nowrap shrink-0"
                 >
-                  <Printer className="w-4 h-4" />
-                  <span>Descargar / Imprimir PDF</span>
+                  <Printer className="w-4 h-4 shrink-0" />
+                  <span className="sm:hidden">Imprimir</span>
+                  <span className="hidden sm:inline">Descargar / Imprimir PDF</span>
                 </button>
-              </>
+              </div>
             )}
 
-            {/* Perfil del Usuario Activo */}
+            {/* Perfil del Usuario Activo en Desktop (sm+) */}
             {usuarioActual && (
-              <div className="flex items-center gap-2 border-l border-gray-200 pl-2 sm:pl-3 ml-1">
+              <div className="hidden sm:flex items-center gap-2 border-l border-gray-200 pl-3 ml-1">
                 {esAdmin && (
                   <button
                     type="button"
                     onClick={() => setIsGestionUsuariosOpen(true)}
-                    className="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold transition shadow-sm"
+                    className="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold transition shadow-sm whitespace-nowrap"
                     title="Administrar usuarios y solicitudes de acceso"
                   >
                     <Users className="w-3.5 h-3.5 text-gray-700" />
-                    <span className="hidden sm:inline">Usuarios</span>
+                    <span>Usuarios</span>
                     {usuariosPendientesCount > 0 && (
                       <span className="bg-[#E31E24] text-white text-[10px] px-1.5 py-0.2 rounded-full font-extrabold animate-pulse">
                         {usuariosPendientesCount}
@@ -636,7 +696,7 @@ export default function HomePage() {
                   title="Editar mi perfil, datos bancarios y zonas"
                 >
                   <div
-                    className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
+                    className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
                       esAdmin
                         ? "bg-[#E31E24] text-white"
                         : "bg-blue-600 text-white"
@@ -645,10 +705,10 @@ export default function HomePage() {
                     {esAdmin ? "G" : (usuarioActual.nombre.charAt(0) || "U").toUpperCase()}
                   </div>
                   <div className="flex flex-col text-left">
-                    <span className="text-xs font-bold text-gray-800 group-hover:text-[#E31E24] transition leading-tight truncate max-w-[100px] sm:max-w-[150px]">
+                    <span className="text-xs font-bold text-gray-800 group-hover:text-[#E31E24] transition leading-tight truncate max-w-[150px]">
                       {usuarioActual.nombre}
                     </span>
-                    <span className="text-[9px] text-gray-500 font-semibold leading-none flex items-center gap-1">
+                    <span className="text-[9px] text-gray-500 font-semibold leading-none flex items-center gap-1 whitespace-nowrap">
                       <span>{esAdmin ? "Administradora" : "Evaluador"}</span>
                       <span className="text-blue-600 font-bold">· Editar Perfil</span>
                     </span>
@@ -675,62 +735,62 @@ export default function HomePage() {
             VISTA 1: PANEL DE CONTROL (DASHBOARD)
         =================================================================== */}
         {viewMode === "dashboard" && (
-          <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-6">
+          <div className="max-w-7xl mx-auto px-3 sm:px-8 py-4 sm:py-8 space-y-4 sm:space-y-6">
             {/* Tarjetas de métricas */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
-                <div className="text-xs font-bold uppercase text-gray-400">
-                  {esAdmin ? "Total Estudios (Todos)" : "Mis Estudios"}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+              <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-gray-200 shadow-sm">
+                <div className="text-[10px] sm:text-xs font-bold uppercase text-gray-400 leading-tight">
+                  {esAdmin ? "Total Estudios" : "Mis Estudios"}
                 </div>
-                <div className="text-3xl font-extrabold text-gray-900 mt-1">
+                <div className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">
                   {estudiosVisibles.length}
                 </div>
-                <div className="text-xs text-gray-500 mt-1">
-                  {esAdmin ? "Vista Administrador" : `Capturados por ${usuarioActual.nombre}`}
+                <div className="text-[11px] sm:text-xs text-gray-500 mt-0.5 truncate">
+                  {esAdmin ? "Vista Administrador" : usuarioActual.nombre}
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl p-5 border border-emerald-200 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase text-emerald-700">
+              <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-emerald-200 shadow-sm">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[10px] sm:text-xs font-bold uppercase text-emerald-700 leading-tight">
                     Aceptables
                   </span>
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 </div>
-                <div className="text-3xl font-extrabold text-emerald-700 mt-1">
+                <div className="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">
                   {countAceptables}
                 </div>
-                <div className="text-xs text-emerald-600/80 mt-1">
-                  Sin información negativa
+                <div className="text-[11px] sm:text-xs text-emerald-600/80 mt-0.5 leading-tight">
+                  Sin info. negativa
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl p-5 border border-amber-200 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase text-amber-700">
+              <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-amber-200 shadow-sm">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[10px] sm:text-xs font-bold uppercase text-amber-700 leading-tight">
                     Con Reservas
                   </span>
-                  <AlertTriangle className="w-4 h-4 text-amber-600" />
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
                 </div>
-                <div className="text-3xl font-extrabold text-amber-700 mt-1">
+                <div className="text-2xl sm:text-3xl font-extrabold text-amber-700 mt-1">
                   {countReservas}
                 </div>
-                <div className="text-xs text-amber-600/80 mt-1">
-                  Antecedentes no graves
+                <div className="text-[11px] sm:text-xs text-amber-600/80 mt-0.5 leading-tight">
+                  Antecedentes leves
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl p-5 border border-red-200 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase text-[#E31E24]">
+              <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-red-200 shadow-sm">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[10px] sm:text-xs font-bold uppercase text-[#E31E24] leading-tight">
                     No Aceptables
                   </span>
-                  <XCircle className="w-4 h-4 text-[#E31E24]" />
+                  <XCircle className="w-4 h-4 text-[#E31E24] shrink-0" />
                 </div>
-                <div className="text-3xl font-extrabold text-[#E31E24] mt-1">
+                <div className="text-2xl sm:text-3xl font-extrabold text-[#E31E24] mt-1">
                   {countNoAceptables}
                 </div>
-                <div className="text-xs text-red-600/80 mt-1">
+                <div className="text-[11px] sm:text-xs text-red-600/80 mt-0.5 leading-tight">
                   Antecedentes graves
                 </div>
               </div>
@@ -738,22 +798,24 @@ export default function HomePage() {
 
             {/* SECCIÓN 1: VISTA PARA ADMINISTRADOR (GABY RODRIGUEZ) */}
             {esAdmin ? (
-              <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-sm space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3">
-                  <div className="flex items-center gap-2">
-                    <Users className="w-5 h-5 text-[#E31E24]" />
-                    <h3 className="font-bold text-sm text-gray-900">
-                      Control General de Captura por Persona
-                    </h3>
-                    <span className="text-xs bg-red-50 text-[#E31E24] px-2 py-0.5 rounded-full font-bold">
-                      Vista Administradora
+              <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-gray-200 shadow-sm space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-gray-100 pb-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center gap-2">
+                      <Users className="w-4 h-4 sm:w-5 sm:h-5 text-[#E31E24] shrink-0" />
+                      <h3 className="font-bold text-sm text-gray-900">
+                        Control por Evaluador
+                      </h3>
+                    </div>
+                    <span className="text-[10px] sm:text-xs bg-red-50 text-[#E31E24] px-2 py-0.5 rounded-full font-bold whitespace-nowrap">
+                      Administradora
                     </span>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => setIsGestionUsuariosOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-900 hover:bg-black text-white text-xs font-bold transition shadow-sm"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-xl bg-gray-900 hover:bg-black text-white text-xs font-bold transition shadow-sm"
                   >
                     <Users className="w-3.5 h-3.5" />
                     <span>Gestionar Evaluadores</span>
@@ -765,8 +827,32 @@ export default function HomePage() {
                   </button>
                 </div>
 
-                {/* Píldoras con conteo de estudios por persona */}
-                <div className="flex flex-wrap items-center gap-2 pt-1">
+                {/* Selector compacto en móvil para evitar muro vertical de píldoras */}
+                <div className="sm:hidden">
+                  <label className="block text-[11px] font-bold text-gray-500 uppercase mb-1">
+                    Filtrar por evaluador
+                  </label>
+                  <select
+                    value={filterEvaluador}
+                    onChange={(e) => setFilterEvaluador(e.target.value)}
+                    className="w-full rounded-xl border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm font-semibold text-gray-800 focus:border-[#E31E24] focus:bg-white focus:outline-none"
+                  >
+                    <option value="TODOS">
+                      Todos los evaluadores ({estudios.length})
+                    </option>
+                    {listaEvaluadoresConEstudios.map((evaluador) => {
+                      const count = evaluadoresMap[evaluador];
+                      return (
+                        <option key={evaluador} value={evaluador}>
+                          {evaluador} ({count} {count === 1 ? "estudio" : "estudios"})
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+
+                {/* Píldoras con conteo de estudios por persona en escritorio */}
+                <div className="hidden sm:flex flex-wrap items-center gap-2 pt-1">
                   <span className="text-xs font-bold text-gray-500 mr-1">
                     Filtrar por:
                   </span>
@@ -816,50 +902,50 @@ export default function HomePage() {
               </div>
             ) : (
               /* SECCIÓN 2: BANNER PERSONALIZADO PARA EL EVALUADOR (SOLO VE SUS ESTUDIOS) */
-              <div className="bg-white rounded-2xl p-5 border border-blue-100 shadow-sm flex items-center justify-between">
-                <div className="flex items-center gap-3.5">
-                  <div className="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 font-extrabold text-base">
+              <div className="bg-white rounded-2xl p-4 sm:p-5 border border-blue-100 shadow-sm flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 font-extrabold text-base shrink-0">
                     {(usuarioActual.nombre.charAt(0) || "U").toUpperCase()}
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-bold text-base text-gray-900">
-                        Mis Estudios Socioeconómicos
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <h3 className="font-bold text-sm sm:text-base text-gray-900 leading-tight">
+                        Mis Estudios
                       </h3>
-                      <span className="text-[10px] bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
                         Acceso Privado
                       </span>
                     </div>
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      Sesión activa como <strong className="text-gray-900">{usuarioActual.nombre}</strong>. Solo tú tienes acceso a tus registros.
+                    <p className="text-xs text-gray-500 mt-0.5 leading-snug">
+                      Sesión activa como <strong className="text-gray-900">{usuarioActual.nombre}</strong>.
                     </p>
                   </div>
                 </div>
-                <div className="text-right">
+                <div className="text-right shrink-0">
                   <span className="text-2xl font-extrabold text-gray-900">
                     {estudiosVisibles.length}
                   </span>
-                  <span className="block text-[11px] text-gray-400 font-semibold">
-                    {estudiosVisibles.length === 1 ? "estudio tuyo" : "estudios tuyos"}
+                  <span className="block text-[10px] sm:text-[11px] text-gray-400 font-semibold whitespace-nowrap">
+                    {estudiosVisibles.length === 1 ? "estudio" : "estudios"}
                   </span>
                 </div>
               </div>
             )}
 
             {/* Buscador y Filtros */}
-            <div className="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
               <div className="relative w-full sm:max-w-md">
                 <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Buscar por folio, nombre del candidato o puesto..."
+                  placeholder="Buscar por folio, candidato o puesto..."
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-[#E31E24] focus:outline-none"
                 />
               </div>
 
-              <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto">
+              <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
                 {(
                   [
                     "TODOS",
@@ -872,9 +958,9 @@ export default function HomePage() {
                     key={est}
                     type="button"
                     onClick={() => setFilterDictamen(est)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+                    className={`px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition shrink-0 ${
                       filterDictamen === est
-                        ? "bg-[#E31E24] text-white"
+                        ? "bg-[#E31E24] text-white shadow-sm"
                         : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                     }`}
                   >
@@ -884,10 +970,10 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Tabla / Tarjetas de Estudios */}
+            {/* Tabla (Escritorio) y Tarjetas (Móvil) de Estudios */}
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
               {estudiosFiltrados.length === 0 ? (
-                <div className="p-12 text-center space-y-3">
+                <div className="p-10 sm:p-12 text-center space-y-3">
                   <FileText className="w-12 h-12 text-gray-300 mx-auto stroke-1" />
                   <div className="text-base font-bold text-gray-800">
                     No se encontraron estudios socioeconómicos
@@ -905,144 +991,265 @@ export default function HomePage() {
                   </button>
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="bg-gray-50 border-b border-gray-200 text-[11px] font-bold uppercase text-gray-500">
-                        <th className="py-3.5 px-4">Folio</th>
-                        <th className="py-3.5 px-4">Candidato</th>
-                        <th className="py-3.5 px-4">Capturado por</th>
-                        <th className="py-3.5 px-4">Puesto Solicitado</th>
-                        <th className="py-3.5 px-4">Fecha Aplicación</th>
-                        <th className="py-3.5 px-4 text-center">Dictamen</th>
-                        <th className="py-3.5 px-4 text-right">Acciones</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200 text-sm">
-                      {estudiosFiltrados.map((est) => {
-                        const nombre =
-                          est.candidatoNombrePortada ||
-                          est.datosGenerales.nombre ||
-                          "Sin nombre capturado";
-                        const evaluador = est.evaluadorNombre || "Sin asignar";
-                        return (
-                          <tr
-                            key={est.id}
-                            className="hover:bg-gray-50/80 transition"
-                          >
-                            <td className="py-3.5 px-4 font-bold text-[#E31E24] whitespace-nowrap">
-                              {est.folio}
-                            </td>
-                            <td className="py-3.5 px-4">
-                              <div className="font-bold text-gray-900">
+                <>
+                  {/* VISTA MÓVIL: Tarjetas táctiles cómodas sin scroll horizontal */}
+                  <div className="md:hidden divide-y divide-gray-200">
+                    {estudiosFiltrados.map((est) => {
+                      const nombre =
+                        est.candidatoNombrePortada ||
+                        est.datosGenerales.nombre ||
+                        "Sin nombre capturado";
+                      const evaluador = est.evaluadorNombre || "Sin asignar";
+                      const fechaFormateada = (() => {
+                        const f = (est.fechaRealizacion || est.fechaElaboracion || "").trim();
+                        const mIso = f.match(/^(\d{4})[-/](\d{2})[-/](\d{2})$/);
+                        if (mIso) return `${mIso[3]} - ${mIso[2]} - ${mIso[1]}`;
+                        const mDmy = f.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
+                        if (mDmy) return `${mDmy[1]} - ${mDmy[2]} - ${mDmy[3]}`;
+                        return f;
+                      })();
+
+                      return (
+                        <div key={est.id} className="p-4 space-y-3 bg-white">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <span className="text-xs font-extrabold text-[#E31E24] tracking-wide">
+                                {est.folio}
+                              </span>
+                              <h4 className="font-bold text-base text-gray-900 leading-snug mt-0.5">
                                 {nombre}
-                              </div>
-                              <div className="text-xs text-gray-500">
-                                {est.datosContacto.delegacionMunicipio ||
-                                  "Metepec"}{" "}
-                                • {est.datosContacto.telefonoCelular || "Sin tel."}
-                              </div>
-                            </td>
-                            <td className="py-3.5 px-4 whitespace-nowrap">
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 text-xs font-semibold">
-                                <User className="w-3 h-3 text-gray-400" />
-                                {evaluador}
-                              </span>
-                            </td>
-                            <td className="py-3.5 px-4 text-gray-700 font-medium">
-                              {est.puestoSolicitado || "—"}
-                            </td>
-                            <td className="py-3.5 px-4 text-xs text-gray-600 whitespace-nowrap">
-                              {(() => {
-                                const f = (est.fechaRealizacion || est.fechaElaboracion || "").trim();
-                                const mIso = f.match(/^(\d{4})[-/](\d{2})[-/](\d{2})$/);
-                                if (mIso) return `${mIso[3]} - ${mIso[2]} - ${mIso[1]}`;
-                                const mDmy = f.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
-                                if (mDmy) return `${mDmy[1]} - ${mDmy[2]} - ${mDmy[3]}`;
-                                return f;
-                              })()}
-                            </td>
-                            <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                              <span
-                                className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${
-                                  est.dictamen === "ACEPTABLE"
-                                    ? "bg-emerald-100 text-emerald-800"
-                                    : est.dictamen === "CON RESERVAS"
-                                    ? "bg-amber-100 text-amber-800"
-                                    : "bg-red-100 text-[#E31E24]"
-                                }`}
-                              >
-                                {est.dictamen}
-                              </span>
-                            </td>
-                            <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                              <div className="inline-flex items-center gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setSelectedEstudio(est);
-                                    setViewMode("wizard");
-                                  }}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold"
-                                  title="Editar en Wizard"
-                                >
-                                  <Edit3 className="w-3.5 h-3.5" />
-                                  <span>Editar</span>
-                                </button>
+                              </h4>
+                              <p className="text-xs text-gray-600 font-medium mt-0.5">
+                                {est.puestoSolicitado || "Puesto sin especificar"}
+                              </p>
+                            </div>
+                            <span
+                              className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${
+                                est.dictamen === "ACEPTABLE"
+                                  ? "bg-emerald-100 text-emerald-800"
+                                  : est.dictamen === "CON RESERVAS"
+                                  ? "bg-amber-100 text-amber-800"
+                                  : "bg-red-100 text-[#E31E24]"
+                              }`}
+                            >
+                              {est.dictamen}
+                            </span>
+                          </div>
 
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setSelectedEstudio(est);
-                                    setViewMode("pdf");
-                                  }}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-[#E31E24] text-xs font-bold"
-                                  title="Ver PDF Oficial de 12 páginas"
-                                >
-                                  <FileText className="w-3.5 h-3.5" />
-                                  <span>PDF</span>
-                                </button>
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-gray-500">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 font-semibold">
+                              <User className="w-3 h-3 text-gray-400" />
+                              {evaluador}
+                            </span>
+                            <span>{fechaFormateada}</span>
+                            <span>
+                              {est.datosContacto.delegacionMunicipio || "Metepec"}
+                            </span>
+                          </div>
 
-                                <button
-                                  type="button"
-                                  onClick={() => handleDescargarExpedienteZip(est)}
-                                  disabled={descargandoZipId === est.id}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold disabled:opacity-50"
-                                  title="Descargar todos los archivos adjuntos en un archivo ZIP"
-                                >
-                                  {descargandoZipId === est.id ? (
-                                    <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600" />
-                                  ) : (
-                                    <FolderArchive className="w-3.5 h-3.5" />
-                                  )}
-                                  <span>Descargar ZIP</span>
-                                </button>
+                          <div className="grid grid-cols-3 gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedEstudio(est);
+                                setViewMode("wizard");
+                              }}
+                              className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-gray-100 active:bg-gray-200 text-gray-800 text-xs font-bold"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                              <span>Editar</span>
+                            </button>
 
-                                <button
-                                  type="button"
-                                  onClick={() => handleExportJSON(est)}
-                                  className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100"
-                                  title="Respaldar JSON"
-                                >
-                                  <Download className="w-4 h-4" />
-                                </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedEstudio(est);
+                                setViewMode("pdf");
+                              }}
+                              className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-red-50 active:bg-red-100 text-[#E31E24] text-xs font-bold"
+                            >
+                              <FileText className="w-3.5 h-3.5" />
+                              <span>PDF</span>
+                            </button>
 
-                                <button
-                                  type="button"
-                                  onClick={() => solicitarEliminar(est, nombre)}
-                                  className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50"
-                                  title="Eliminar estudio"
+                            <button
+                              type="button"
+                              onClick={() => handleDescargarExpedienteZip(est)}
+                              disabled={descargandoZipId === est.id}
+                              className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-blue-50 active:bg-blue-100 text-blue-700 text-xs font-bold disabled:opacity-50"
+                            >
+                              {descargandoZipId === est.id ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600" />
+                              ) : (
+                                <FolderArchive className="w-3.5 h-3.5" />
+                              )}
+                              <span>ZIP</span>
+                            </button>
+                          </div>
+
+                          <div className="flex items-center justify-end gap-2 pt-1 border-t border-gray-100">
+                            <button
+                              type="button"
+                              onClick={() => handleExportJSON(est)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-gray-500 hover:bg-gray-100"
+                            >
+                              <Download className="w-3.5 h-3.5" />
+                              <span>Respaldar JSON</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => solicitarEliminar(est, nombre)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-red-600 hover:bg-red-50"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>Eliminar</span>
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* VISTA ESCRITORIO: Tabla clásica completa */}
+                  <div className="hidden md:block overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="bg-gray-50 border-b border-gray-200 text-[11px] font-bold uppercase text-gray-500">
+                          <th className="py-3.5 px-4">Folio</th>
+                          <th className="py-3.5 px-4">Candidato</th>
+                          <th className="py-3.5 px-4">Capturado por</th>
+                          <th className="py-3.5 px-4">Puesto Solicitado</th>
+                          <th className="py-3.5 px-4">Fecha Aplicación</th>
+                          <th className="py-3.5 px-4 text-center">Dictamen</th>
+                          <th className="py-3.5 px-4 text-right">Acciones</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-200 text-sm">
+                        {estudiosFiltrados.map((est) => {
+                          const nombre =
+                            est.candidatoNombrePortada ||
+                            est.datosGenerales.nombre ||
+                            "Sin nombre capturado";
+                          const evaluador = est.evaluadorNombre || "Sin asignar";
+                          return (
+                            <tr
+                              key={est.id}
+                              className="hover:bg-gray-50/80 transition"
+                            >
+                              <td className="py-3.5 px-4 font-bold text-[#E31E24] whitespace-nowrap">
+                                {est.folio}
+                              </td>
+                              <td className="py-3.5 px-4">
+                                <div className="font-bold text-gray-900">
+                                  {nombre}
+                                </div>
+                                <div className="text-xs text-gray-500">
+                                  {est.datosContacto.delegacionMunicipio ||
+                                    "Metepec"}{" "}
+                                  • {est.datosContacto.telefonoCelular || "Sin tel."}
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-4 whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 text-xs font-semibold">
+                                  <User className="w-3 h-3 text-gray-400" />
+                                  {evaluador}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-4 text-gray-700 font-medium">
+                                {est.puestoSolicitado || "—"}
+                              </td>
+                              <td className="py-3.5 px-4 text-xs text-gray-600 whitespace-nowrap">
+                                {(() => {
+                                  const f = (est.fechaRealizacion || est.fechaElaboracion || "").trim();
+                                  const mIso = f.match(/^(\d{4})[-/](\d{2})[-/](\d{2})$/);
+                                  if (mIso) return `${mIso[3]} - ${mIso[2]} - ${mIso[1]}`;
+                                  const mDmy = f.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
+                                  if (mDmy) return `${mDmy[1]} - ${mDmy[2]} - ${mDmy[3]}`;
+                                  return f;
+                                })()}
+                              </td>
+                              <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                                <span
+                                  className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${
+                                    est.dictamen === "ACEPTABLE"
+                                      ? "bg-emerald-100 text-emerald-800"
+                                      : est.dictamen === "CON RESERVAS"
+                                      ? "bg-amber-100 text-amber-800"
+                                      : "bg-red-100 text-[#E31E24]"
+                                  }`}
                                 >
-                                  <Trash2 className="w-4 h-4" />
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                                  {est.dictamen}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                                <div className="inline-flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedEstudio(est);
+                                      setViewMode("wizard");
+                                    }}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold"
+                                    title="Editar en Wizard"
+                                  >
+                                    <Edit3 className="w-3.5 h-3.5" />
+                                    <span>Editar</span>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedEstudio(est);
+                                      setViewMode("pdf");
+                                    }}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-[#E31E24] text-xs font-bold"
+                                    title="Ver PDF Oficial de 12 páginas"
+                                  >
+                                    <FileText className="w-3.5 h-3.5" />
+                                    <span>PDF</span>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDescargarExpedienteZip(est)}
+                                    disabled={descargandoZipId === est.id}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold disabled:opacity-50"
+                                    title="Descargar todos los archivos adjuntos en un archivo ZIP"
+                                  >
+                                    {descargandoZipId === est.id ? (
+                                      <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600" />
+                                    ) : (
+                                      <FolderArchive className="w-3.5 h-3.5" />
+                                    )}
+                                    <span>Descargar ZIP</span>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => handleExportJSON(est)}
+                                    className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100"
+                                    title="Respaldar JSON"
+                                  >
+                                    <Download className="w-4 h-4" />
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => solicitarEliminar(est, nombre)}
+                                    className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50"
+                                    title="Eliminar estudio"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </div>
           </div>
@@ -1052,7 +1259,7 @@ export default function HomePage() {
             VISTA 2: FORMULARIO PASO A PASO (WIZARD)
         =================================================================== */}
         {viewMode === "wizard" && selectedEstudio && (
-          <div className="px-4 sm:px-8 py-6">
+          <div className="px-2.5 sm:px-8 py-3 sm:py-6">
             <EstudioFormWizard
               estudio={selectedEstudio}
               onChange={handleUpdateEstudio}
@@ -1067,18 +1274,20 @@ export default function HomePage() {
         =================================================================== */}
         {viewMode === "pdf" && selectedEstudio && (
           <div>
-            <div className="no-print bg-gray-800 text-white px-4 py-2.5 text-center text-xs flex flex-wrap items-center justify-center gap-4">
+            <div className="no-print bg-gray-800 text-white px-4 py-2.5 text-center text-xs flex flex-wrap items-center justify-center gap-2 sm:gap-4">
               <span>
                 Vista previa exacta de las <strong>12 páginas</strong> del formato oficial de{" "}
                 <strong>Gestión rh (2026)</strong>.
               </span>
-              <span className="text-gray-300">
+              <span className="text-gray-300 hidden sm:inline">
                 Al hacer clic en <strong>&quot;Descargar / Imprimir PDF&quot;</strong>, selecciona{" "}
                 <em>&quot;Guardar como PDF&quot;</em> con márgenes en <em>&quot;Ninguno&quot;</em> y{" "}
                 <em>&quot;Gráficos de fondo&quot;</em> activado.
               </span>
             </div>
-            <EstudioPDFView estudio={selectedEstudio} />
+            <div className="w-full overflow-x-auto print:overflow-visible">
+              <EstudioPDFView estudio={selectedEstudio} />
+            </div>
           </div>
         )}
       </main>

@@ -173,7 +173,7 @@ export function EstudioFormWizard({
   return (
     <div className="max-w-6xl mx-auto">
       {/* Navegador de Pasos (Wizard) */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-2 mb-6 overflow-x-auto">
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-1.5 sm:p-2 mb-4 sm:mb-6 overflow-x-auto no-scrollbar">
         <div className="flex items-center gap-1 min-w-max">
           {STEPS.map((step) => {
             const Icon = step.icon;
@@ -183,13 +183,13 @@ export function EstudioFormWizard({
                 key={step.id}
                 type="button"
                 onClick={() => setActiveStep(step.id)}
-                className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
                   isActive
                     ? "bg-[#E31E24] text-white shadow-sm"
                     : "text-gray-600 hover:bg-gray-100"
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
+                <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span>{step.short}</span>
               </button>
             );
@@ -198,7 +198,7 @@ export function EstudioFormWizard({
       </div>
 
       {/* Contenedor del paso activo */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sm:p-8">
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-8">
         {/* ===================================================================
             PASO 0: PORTADA Y RESUMEN EJECUTIVO (PÁGINA 1)
         =================================================================== */}
@@ -3379,18 +3379,35 @@ export function EstudioFormWizard({
         />
 
         {/* Barra de navegación inferior del Wizard */}
-        <div className="mt-8 pt-5 border-t border-gray-200 flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            disabled={activeStep === 0}
-            onClick={() => setActiveStep((s) => Math.max(0, s - 1))}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            Anterior
-          </button>
+        <div className="mt-6 sm:mt-8 pt-4 sm:pt-5 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          {/* En móvil: fila superior con indicador de paso + Anterior + Guardar */}
+          <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              disabled={activeStep === 0}
+              onClick={() => {
+                setActiveStep((s) => Math.max(0, s - 1));
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>Anterior</span>
+            </button>
 
-          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:hidden">
+              <span className="text-xs text-gray-500 font-semibold">
+                Paso {activeStep + 1} / {STEPS.length}
+              </span>
+              {estudio.isDraft && (
+                <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full">
+                  Borrador
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="hidden sm:flex items-center gap-2">
             <span className="text-xs text-gray-400 font-medium">
               Paso {activeStep + 1} de {STEPS.length}
             </span>
@@ -3401,7 +3418,7 @@ export function EstudioFormWizard({
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
             {/* Botón explícito para Guardar datos en Supabase */}
             <button
               type="button"
@@ -3409,21 +3426,25 @@ export function EstudioFormWizard({
                 const saved = { ...estudio, isDraft: false };
                 onSaveToDatabase(saved);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 text-sm font-bold shadow-sm"
+              className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 text-xs sm:text-sm font-bold shadow-sm whitespace-nowrap"
               title="Guardar datos ahora en Supabase"
             >
-              <Save className="w-4 h-4 text-emerald-600" />
-              <span>Guardar Datos</span>
+              <Save className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>Guardar</span>
             </button>
 
             {activeStep < STEPS.length - 1 ? (
               <button
                 type="button"
-                onClick={handleSaveAndNext}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E31E24] text-white text-sm font-bold hover:bg-[#B81419] shadow-sm"
+                onClick={() => {
+                  handleSaveAndNext();
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2.5 rounded-xl bg-[#E31E24] text-white text-xs sm:text-sm font-bold hover:bg-[#B81419] shadow-sm whitespace-nowrap"
               >
-                <span>Guardar y Continuar</span>
-                <ChevronRight className="w-4 h-4" />
+                <span className="sm:hidden">Continuar</span>
+                <span className="hidden sm:inline">Guardar y Continuar</span>
+                <ChevronRight className="w-4 h-4 shrink-0" />
               </button>
             ) : (
               <button
@@ -3433,10 +3454,11 @@ export function EstudioFormWizard({
                   onSaveToDatabase(saved);
                   onSwitchToPDF();
                 }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 shadow-sm"
+                className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 shadow-sm whitespace-nowrap"
               >
-                <FileText className="w-4 h-4" />
-                Guardar y Ver PDF (12 Págs.)
+                <FileText className="w-4 h-4 shrink-0" />
+                <span className="sm:hidden">Ver PDF</span>
+                <span className="hidden sm:inline">Guardar y Ver PDF (12 Págs.)</span>
               </button>
             )}
           </div>

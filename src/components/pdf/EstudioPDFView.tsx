@@ -360,7 +360,7 @@ export function EstudioPDFView({ estudio }: { estudio: EstudioSocioeconomico }) 
   ];
 
   return (
-    <div id="pdf-document-root" className="flex flex-col items-center bg-gray-200 print:bg-white py-6 print:py-0">
+    <div id="pdf-document-root" className="flex flex-col items-start lg:items-center min-w-[832px] lg:min-w-0 bg-gray-200 print:bg-white print:min-w-0 px-2 lg:px-0 py-4 lg:py-6 print:p-0">
       {/* =====================================================================
           PÁGINA 1: PORTADA Y RESUMEN EJECUTIVO
       ===================================================================== */}
