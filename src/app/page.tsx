@@ -90,6 +90,16 @@ export default function HomePage() {
   const [selectedEstudio, setSelectedEstudio] =
     useState<EstudioSocioeconomico | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("dashboard");
+  const [forcedWizardStep, setForcedWizardStep] = useState<{
+    step: number;
+    nonce: number;
+  } | null>(null);
+
+  const tieneAvisoFirmado = (est: EstudioSocioeconomico | null) =>
+    Boolean(
+      est?.avisoPrivacidad?.firmaConformidadUrl?.trim() &&
+        est?.avisoPrivacidad?.firmaAvisoPrivacidadUrl?.trim()
+    );
 
   // Filtros de búsqueda
   const [searchQuery, setSearchQuery] = useState("");
@@ -637,7 +647,13 @@ export default function HomePage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setViewMode("pdf")}
+                    onClick={() => {
+                      if (viewMode === "wizard" && !tieneAvisoFirmado(selectedEstudio)) {
+                        setForcedWizardStep({ step: 7, nonce: Date.now() });
+                        return;
+                      }
+                      setViewMode("pdf");
+                    }}
                     className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${
                       viewMode === "pdf"
                         ? "bg-[#E31E24] text-white shadow-sm"
@@ -653,6 +669,10 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => {
+                    if (viewMode === "wizard" && !tieneAvisoFirmado(selectedEstudio)) {
+                      setForcedWizardStep({ step: 7, nonce: Date.now() });
+                      return;
+                    }
                     if (viewMode !== "pdf") {
                       setViewMode("pdf");
                       setTimeout(() => window.print(), 350);
@@ -1265,6 +1285,7 @@ export default function HomePage() {
               onChange={handleUpdateEstudio}
               onSaveToDatabase={handleSaveToDatabase}
               onSwitchToPDF={() => setViewMode("pdf")}
+              forcedStep={forcedWizardStep}
             />
           </div>
         )}

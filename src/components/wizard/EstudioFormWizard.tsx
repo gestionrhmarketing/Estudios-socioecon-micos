@@ -44,6 +44,7 @@ interface Props {
   onChange: (updated: EstudioSocioeconomico) => void;
   onSaveToDatabase: (updated: EstudioSocioeconomico) => void;
   onSwitchToPDF: () => void;
+  forcedStep?: { step: number; nonce: number } | null;
 }
 
 const STEPS = [
@@ -62,11 +63,35 @@ export function EstudioFormWizard({
   onChange,
   onSaveToDatabase,
   onSwitchToPDF,
+  forcedStep,
 }: Props) {
   const [activeStep, setActiveStep] = useState(0);
   const [activeEmpresaTab, setActiveEmpresaTab] = useState<0 | 1 | 2>(0);
   const [subiendoDocId, setSubiendoDocId] = useState<number | null>(null);
   const [signatureModal, setSignatureModal] = useState<"conformidad" | "aviso" | null>(null);
+  const [firmaErrorMsg, setFirmaErrorMsg] = useState<string | null>(null);
+
+  const tieneFirmaConformidad = Boolean(
+    estudio.avisoPrivacidad?.firmaConformidadUrl?.trim()
+  );
+  const tieneFirmaAviso = Boolean(
+    estudio.avisoPrivacidad?.firmaAvisoPrivacidadUrl?.trim()
+  );
+  const avisoFirmadoCompleto = tieneFirmaConformidad && tieneFirmaAviso;
+
+  React.useEffect(() => {
+    if (forcedStep && forcedStep.step >= 0 && forcedStep.step < STEPS.length) {
+      setActiveStep(forcedStep.step);
+      if (forcedStep.step === 7 && !avisoFirmadoCompleto) {
+        const faltantes: string[] = [];
+        if (!tieneFirmaConformidad) faltantes.push("Firma 1 (Conformidad)");
+        if (!tieneFirmaAviso) faltantes.push("Firma 2 (Aviso de Privacidad)");
+        setFirmaErrorMsg(
+          `No puedes avanzar ni generar el PDF sin firmar el Aviso de Privacidad. Falta capturar: ${faltantes.join(" y ")}.`
+        );
+      }
+    }
+  }, [forcedStep, avisoFirmadoCompleto, tieneFirmaConformidad, tieneFirmaAviso]);
 
   // Compresión ultraligera de imágenes:
   // Una foto de celular de 8MB-12MB se comprime a ~70KB-90KB con nitidez perfecta para hoja tamaño Carta.
@@ -3356,6 +3381,7 @@ export function EstudioFormWizard({
           }
           onClose={() => setSignatureModal(null)}
           onSave={(dataUrl) => {
+            setFirmaErrorMsg(null);
             if (signatureModal === "conformidad") {
               onChange({
                 ...estudio,
@@ -3377,6 +3403,40 @@ export function EstudioFormWizard({
             }
           }}
         />
+
+        {/* Alerta de bloqueo cuando faltan firmas del Aviso de Privacidad */}
+        {activeStep === STEPS.length - 1 && !avisoFirmadoCompleto && (
+          <div
+            className={`mt-6 p-3.5 sm:p-4 rounded-2xl border flex items-start gap-2.5 text-xs ${
+              firmaErrorMsg
+                ? "bg-red-50 border-red-300 text-red-800"
+                : "bg-amber-50 border-amber-200 text-amber-900"
+            }`}
+          >
+            <AlertTriangle
+              className={`w-4 h-4 shrink-0 mt-0.5 ${
+                firmaErrorMsg ? "text-[#E31E24]" : "text-amber-600"
+              }`}
+            />
+            <div className="leading-snug">
+              <span className="font-bold block">
+                {firmaErrorMsg
+                  ? "Firmas obligatorias pendientes"
+                  : "Requisito obligatorio para finalizar"}
+              </span>
+              <span>
+                {firmaErrorMsg ||
+                  `Debes capturar ${
+                    !tieneFirmaConformidad && !tieneFirmaAviso
+                      ? "la Firma 1 (Conformidad) y la Firma 2 (Aviso de Privacidad)"
+                      : !tieneFirmaConformidad
+                      ? "la Firma 1 (Conformidad)"
+                      : "la Firma 2 (Aviso de Privacidad)"
+                  } antes de poder avanzar al PDF oficial.`}
+              </span>
+            </div>
+          </div>
+        )}
 
         {/* Barra de navegación inferior del Wizard */}
         <div className="mt-6 sm:mt-8 pt-4 sm:pt-5 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -3450,15 +3510,35 @@ export function EstudioFormWizard({
               <button
                 type="button"
                 onClick={() => {
+                  if (!avisoFirmadoCompleto) {
+                    const faltantes: string[] = [];
+                    if (!tieneFirmaConformidad) faltantes.push("Firma 1 (Conformidad)");
+                    if (!tieneFirmaAviso) faltantes.push("Firma 2 (Aviso de Privacidad)");
+                    setFirmaErrorMsg(
+                      `No puedes avanzar sin firmar el Aviso de Privacidad. Falta capturar: ${faltantes.join(" y ")}.`
+                    );
+                    return;
+                  }
+                  setFirmaErrorMsg(null);
                   const saved = { ...estudio, isDraft: false };
                   onSaveToDatabase(saved);
                   onSwitchToPDF();
                 }}
-                className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 shadow-sm whitespace-nowrap"
+                className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-sm whitespace-nowrap transition ${
+                  avisoFirmadoCompleto
+                    ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                    : "bg-gray-300 text-gray-600 hover:bg-gray-300 cursor-not-allowed"
+                }`}
               >
                 <FileText className="w-4 h-4 shrink-0" />
-                <span className="sm:hidden">Ver PDF</span>
-                <span className="hidden sm:inline">Guardar y Ver PDF (12 Págs.)</span>
+                <span className="sm:hidden">
+                  {avisoFirmadoCompleto ? "Ver PDF" : "Falta firmar"}
+                </span>
+                <span className="hidden sm:inline">
+                  {avisoFirmadoCompleto
+                    ? "Guardar y Ver PDF (12 Págs.)"
+                    : "Faltan firmas de Privacidad"}
+                </span>
               </button>
             )}
           </div>
